@@ -75,3 +75,21 @@ No prompt do `rpcclient`, executei `enumdomusers`. Depois, normalizei `users.txt
 ```bash
 sort -u users.txt -o users.txt
 ```
+
+### Password spraying SMB autenticado
+
+Usei a lista de usuários ampliada pela enumeração RPC, preservando os quatro candidatos originais, e `passwds.txt`. As primeiras execuções não foram conclusivas porque `passwds.txt` estava vazio; após corrigir o arquivo, executei:
+
+```bash
+medusa -s -M smbnt -h 10.10.10.30 -U users.txt -P passwds.txt -O smb.log
+```
+
+O Medusa reportou `SUCCESS (ADMIN$ - Access Allowed)` para as contas `msfadmin` e `user`. As senhas foram omitidas deste registro.
+
+Validei manualmente uma das contas no share `ADMIN$`:
+
+```bash
+smbclient //10.10.10.30/ADMIN$ -U msfadmin
+```
+
+O servidor aceitou as credenciais e abriu o prompt `smb: \>`. No entanto, `ls` retornou `NT_STATUS_NETWORK_ACCESS_DENIED`. Assim, a autenticação foi aceita, mas a listagem do conteúdo foi negada; isso não demonstra acesso aos arquivos nem privilégios administrativos completos.
