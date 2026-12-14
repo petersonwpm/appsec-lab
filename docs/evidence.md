@@ -62,4 +62,16 @@ Também entrei anonimamente no share `tmp`. Na raiz, `ls` listou os conteúdos. 
 smbclient //10.10.10.30/tmp -N
 ```
 
-Na raiz de `tmp`, enviei `/etc/hostname` com `put`, criando `appsec-write-test.txt`, e depois baixei o arquivo com `get`. Isso confirmou permissão anônima de listar, ler e escrever (L/R/W) na raiz desse share. Não tenho confirmação de que o arquivo de teste foi removido. Esse resultado se limita à raiz de `tmp`; não avalia permissões nos demais shares nem nos diretórios internos.
+Na raiz de `tmp`, enviei `/etc/hostname` com `put`, criando `appsec-write-test.txt`, e depois baixei o arquivo com `get`. Isso confirmou permissão anônima de listar, ler e escrever (L/R/W) na raiz desse share. O arquivo de teste `appsec-write-test.txt` foi removido; o share ficou limpo e desconectado. Esse resultado se limita à raiz de `tmp`; não avalia permissões nos demais shares nem nos diretórios internos.
+
+A conexão RPC anônima também foi aceita. Dentro do `rpcclient`, `enumdomusers` retornou uma lista de usuários incorporada a `users.txt`, mantendo os quatro candidatos originais (`user`, `msfadmin`, `admin` e `root`). Normalizei a lista com `sort -u` para remover duplicatas.
+
+```bash
+rpcclient -U "" -N 10.10.10.30
+```
+
+No prompt do `rpcclient`, executei `enumdomusers`. Depois, normalizei `users.txt` com:
+
+```bash
+sort -u users.txt -o users.txt
+```
