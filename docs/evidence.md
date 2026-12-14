@@ -48,3 +48,18 @@ Antes de executar, defini `$PHPSESSID` no ambiente local com o cookie vigente. S
 
 A captura [`../images/dvwa-auth-success.png`](../images/dvwa-auth-success.png) mostra a mensagem de sucesso. Não há cookie nem senha nela.
 
+## SMB anônimo — Metasploitable 2
+
+Alvo: `10.10.10.30`. A enumeração dos shares aceitou sessão anônima e listou `print$`, `tmp`, `opt`, `IPC$` e `ADMIN$`. O servidor se identificou como Samba 3.0.20-Debian, no workgroup `WORKGROUP`, com o nome `METASPLOITABLE`.
+
+```bash
+smbclient -L //10.10.10.30 -N
+```
+
+Também entrei anonimamente no share `tmp`. Na raiz, `ls` listou os conteúdos. Tentei listar `orbit-msfadmin` e `gconfd-msfadmin`, mas ambas as tentativas retornaram `NT_STATUS_ACCESS_DENIED`.
+
+```bash
+smbclient //10.10.10.30/tmp -N
+```
+
+Na raiz de `tmp`, enviei `/etc/hostname` com `put`, criando `appsec-write-test.txt`, e depois baixei o arquivo com `get`. Isso confirmou permissão anônima de listar, ler e escrever (L/R/W) na raiz desse share. Não tenho confirmação de que o arquivo de teste foi removido. Esse resultado se limita à raiz de `tmp`; não avalia permissões nos demais shares nem nos diretórios internos.
